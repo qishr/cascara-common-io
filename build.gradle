@@ -1,0 +1,12 @@
+plugins {
+    id "java"
+}
+
+tasks.register('buildModule') {
+    group = 'build'
+    description = 'Builds only cascara-common-lib and cascara-test-common-junit'
+
+    dependsOn(
+        project(':cascara-common-io-lib').tasks.named('build')
+    )
+}
