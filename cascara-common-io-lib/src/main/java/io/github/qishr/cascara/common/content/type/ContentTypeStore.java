@@ -45,7 +45,7 @@ import java.util.List;
 import java.util.Set;
 
 import io.github.qishr.cascara.common.annotation.SingletonInitializer;
-import io.github.qishr.cascara.common.data.TextualTable;
+import io.github.qishr.cascara.common.text.TextualTable;
 import io.github.qishr.cascara.common.diagnostic.report.NoOpReporter;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
 import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;

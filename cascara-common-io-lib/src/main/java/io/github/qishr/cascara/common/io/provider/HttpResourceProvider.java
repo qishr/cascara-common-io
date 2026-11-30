@@ -53,10 +53,12 @@ import io.github.qishr.cascara.common.diagnostic.message.InetMessage;
 import io.github.qishr.cascara.common.io.ResourceStream;
 import io.github.qishr.cascara.common.service.SPL;
 import io.github.qishr.cascara.common.util.UriScheme;
+import io.github.qishr.cascara.common.util.Cascara;
 import io.github.qishr.cascara.common.util.ContentType;
 import io.github.qishr.cascara.common.util.ContentTypeResolver;
 
 public class HttpResourceProvider extends AbstractResourceProvider {
+    private static final String USER_AGENT_HEADER = "User-Agent";
 
     public HttpResourceProvider() {
         super(UriScheme.HTTP);
@@ -65,6 +67,8 @@ public class HttpResourceProvider extends AbstractResourceProvider {
     @Override
     public ResourceStream getResourceAsStream(URI uri) throws IOException {
         try {
+            String userAgent = "Cascara/" + Cascara.get().getVersion();
+
             HttpClient client = HttpClient.newBuilder()
                     .followRedirects(HttpClient.Redirect.NORMAL)
                     .build();
@@ -72,6 +76,7 @@ public class HttpResourceProvider extends AbstractResourceProvider {
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(uri)
                     .GET()
+                    .setHeader(USER_AGENT_HEADER, userAgent)
                     .build();
 
             HttpResponse<InputStream> response =

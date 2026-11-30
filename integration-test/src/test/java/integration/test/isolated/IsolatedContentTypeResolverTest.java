@@ -13,7 +13,8 @@ import org.junit.jupiter.api.Test;
 import integration.test.fixtures.isolated.CtrTestInput;
 import integration.test.fixtures.isolated.CtrTestOutput;
 import integration.test.fixtures.isolated.CtrTestTask;
-import io.github.qishr.cascara.common.data.TextualTable;
+import io.github.qishr.cascara.common.text.TextualTable;
+import io.github.qishr.cascara.common.color.Ansi16Color;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
 import io.github.qishr.cascara.common.diagnostic.format.LogFormatConfig;
 import io.github.qishr.cascara.common.diagnostic.report.GlobalReporter;
@@ -21,7 +22,7 @@ import io.github.qishr.cascara.common.exec.IsolatedExecutor;
 import io.github.qishr.cascara.common.exec.IsolatedExecutor.Response;
 import io.github.qishr.cascara.common.exec.JvmConfig;
 import io.github.qishr.cascara.common.service.SPL;
-import io.github.qishr.cascara.common.util.StringUtils;
+import io.github.qishr.cascara.common.text.StringUtils;
 import io.github.qishr.cascara.lang.json.token.JsonErrorToken;
 import io.github.qishr.cascara.lang.json.token.JsonToken;
 
@@ -119,7 +120,7 @@ public class IsolatedContentTypeResolverTest extends IsolatedTestBase {
         TextualTable table = new TextualTable()
                 .setStyle(TextualTable.Style.ROUNDED)
                 .setMaxColumnWidth(maxColumnWidth)
-                .setBorderColor(ANSI_WHITE)
+                .setBorderColor(Ansi16Color.WHITE)
                 .addColumn("#")
                 .addColumn("Token")
                 .addColumn("Location")
