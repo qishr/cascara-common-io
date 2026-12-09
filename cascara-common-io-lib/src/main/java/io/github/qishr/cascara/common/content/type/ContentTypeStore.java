@@ -48,6 +48,7 @@ import io.github.qishr.cascara.common.annotation.SingletonInitializer;
 import io.github.qishr.cascara.common.text.TextualTable;
 import io.github.qishr.cascara.common.diagnostic.report.NoOpReporter;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
+import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
 import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
 import io.github.qishr.cascara.common.util.Cascara;
 import io.github.qishr.cascara.common.util.ContentType;
@@ -56,35 +57,36 @@ import io.github.qishr.cascara.lang.yaml.processor.YamlSerializer;
 
 public class ContentTypeStore implements ContentTypeResolver {
 
+    private static final Reporter REPORTER = Reporter.forClass(ContentTypeStore.class);
+
     private static final Path registryPath = Cascara.get().getContentTypesPath();
 
-    private Reporter reporter;
     private ContentTypeRegistry contentTypeRegistry;
 
     private ContentTypeStore() {}
 
     @SingletonInitializer
     private void init() {
-        reporter = new NoOpReporter();
+        REPORTER.debug("init");
         YamlSerializer serializer = new YamlSerializer();
+        serializer.setProviderFactoryEnabled(false);
+        serializer.setHeuristicMatchEnabled(false);
+
+        // TODO: Remove this
+        // serializer.setReporter(REPORTER);
+
         if (Files.exists(registryPath)) {
             String yamlContent;
             try {
                 yamlContent = Files.readString(registryPath);
+                REPORTER.trace("deserializing registry");
                 contentTypeRegistry = serializer.fromString(yamlContent, ContentTypeRegistry.class);
+                REPORTER.trace("deserialize done");
             } catch (IOException e) {
                 throw new ContentTypeException(e, ContentTypeMessage.REGISTRY_READ_ERROR);
             }
         } else {
             contentTypeRegistry = new ContentTypeRegistry();
-        }
-    }
-
-    public void setReporter(Reporter reporter) {
-        if (reporter == null) {
-            this.reporter = new NoOpReporter();
-        } else {
-            this.reporter = reporter;
         }
     }
 
@@ -138,7 +140,7 @@ public class ContentTypeStore implements ContentTypeResolver {
     private void normalizeAndPersist(List<ContentType> allContentTypes) {
         YamlSerializer serializer = new YamlSerializer();
         ContentTypeNormalizer normalizer = new ContentTypeNormalizer();
-        normalizer.setReporter(reporter);
+
         List<MergedContentType> types = normalizer.normalize(allContentTypes);
         reconcile(types, contentTypeRegistry);
 
@@ -230,17 +232,19 @@ public class ContentTypeStore implements ContentTypeResolver {
     //
 
     public void debugOutputTypes(List<ContentType> types) {
-        TextualTable table = new TextualTable();
-        table.addColumn("Canonical ID");
-        table.addColumn("Name");
-        for (ContentType type : types) {
-            table.addRow(type.getCanonicalId(), type.getName());
-        }
-        try (StringWriter writer = new StringWriter()){
-            table.render(writer);
-            reporter.debug("Canonical Content Types\n" + writer.toString());
-        } catch (Exception e) {
-            reporter.error(GenericMessage.IO_ERROR, "Failed to write debug output: " + e.getMessage());
+        if (REPORTER.getLevel().includes(Level.DEBUG)) {
+            TextualTable table = new TextualTable();
+            table.addColumn("Canonical ID");
+            table.addColumn("Name");
+            for (ContentType type : types) {
+                table.addRow(type.getCanonicalId(), type.getName());
+            }
+            try (StringWriter writer = new StringWriter()){
+                table.render(writer);
+                REPORTER.debug("Canonical Content Types\n" + writer.toString());
+            } catch (Exception e) {
+                REPORTER.error(GenericMessage.IO_ERROR, "Failed to write debug output: " + e.getMessage());
+            }
         }
     }
 }

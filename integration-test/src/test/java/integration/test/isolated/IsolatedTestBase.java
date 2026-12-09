@@ -42,7 +42,7 @@ public class IsolatedTestBase extends VfsTestBase {
 
     protected String getJvmModulePath() {
         Pair<String,String> mp = ArtifactResolver.buildModulePath(
-            List.of("cascara-common", "cascara-common-io", "integration-fixtures", "cascara-lang-yaml", "cascara-lang-json"),
+            List.of("cascara-common", "cascara-common-annotation", "cascara-common-io", "integration-fixtures", "cascara-lang-yaml", "cascara-lang-json"),
             IsolatedTestBase.class
         );
         String modulePath = mp.getL();
